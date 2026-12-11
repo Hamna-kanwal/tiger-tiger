@@ -64,7 +64,6 @@ export default function Snowfall({
       const newHeight = Math.max(rect.bottom + window.scrollY, 0);
       if (newWidth === width && newHeight === height) return;
 
-      const oldWidth = width;
       width = newWidth;
       height = newHeight;
       canvas.style.width = `${width}px`;
@@ -74,26 +73,7 @@ export default function Snowfall({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const total = window.innerWidth < 768 ? Math.floor(count / 2) : count;
-
-      // First run: create flakes spread across the area
-      if (flakes.length === 0) {
-        flakes = Array.from({ length: total }, () => createFlake());
-        return;
-      }
-
-      // Keep existing flakes moving; only rescale horizontal positions on width change
-      if (oldWidth > 0 && oldWidth !== width) {
-        flakes.forEach((f) => {
-          f.x = (f.x / oldWidth) * width;
-        });
-      }
-
-      // Adjust flake count only if needed (e.g. switching to mobile)
-      if (flakes.length < total) {
-        while (flakes.length < total) flakes.push(createFlake());
-      } else if (flakes.length > total) {
-        flakes.length = total;
-      }
+      flakes = Array.from({ length: total }, () => createFlake());
     };
 
     const draw = () => {
