@@ -3,13 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-// Only these two snowflake shapes are used
 const SNOW_CHARS = ["\u2744", "\u2745"];
 
-/**
- * Snowfall overlay that covers the page from the very top (navbar)
- * down to the bottom of the element with id = endAtId.
- */
 export default function Snowfall({
   endAtId,
   count = 55,
@@ -21,15 +16,13 @@ export default function Snowfall({
   const canvasRef = useRef(null);
   const [enabled, setEnabled] = useState(false);
 
-  // Decide on the client to avoid hydration mismatch
   useEffect(() => {
     const month = new Date().getMonth();
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
     setEnabled((forceShow || activeMonths.includes(month)) && !reducedMotion);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [forceShow]);
+  }, [forceShow, activeMonths]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -40,30 +33,47 @@ export default function Snowfall({
     if (!ctx) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const flakeSize = 24;
+    const spritePadding = 12;
+    const spriteDim = flakeSize + spritePadding * 2;
+
+    const sprites = SNOW_CHARS.map((char) => {
+      const offscreen = document.createElement("canvas");
+      offscreen.width = spriteDim * dpr;
+      offscreen.height = spriteDim * dpr;
+      const oCtx = offscreen.getContext("2d");
+      oCtx.scale(dpr, dpr);
+      oCtx.fillStyle = color;
+      oCtx.textAlign = "center";
+      oCtx.textBaseline = "middle";
+      oCtx.shadowColor = shadowColor;
+      oCtx.shadowBlur = 3;
+      oCtx.font = `${flakeSize}px sans-serif`;
+      oCtx.fillText(char, spriteDim / 2, spriteDim / 2);
+      return offscreen;
+    });
+
     let width = 0;
     let height = 0;
     let flakes = [];
     let animationId = null;
-    let isVisible = true;
+    let lastTime = performance.now();
 
-       const createFlake = (startAtTop = false) => {
-      return {
-        x: Math.random() * width,
-        y: startAtTop ? -20 : Math.random() * height,
-        size: 24,
-        char: SNOW_CHARS[Math.floor(Math.random() * SNOW_CHARS.length)],
-        speedY: 0.5 + Math.random() * 1,
-        opacity: 0.6 + Math.random() * 0.4,
-      };
-    };
+    const createFlake = (startAtTop = false) => ({
+      x: Math.random() * (width || window.innerWidth),
+      y: startAtTop ? -spriteDim : Math.random() * (height || window.innerHeight),
+      spriteIndex: Math.floor(Math.random() * sprites.length),
+      speedY: 40 + Math.random() * 60,
+      opacity: 0.6 + Math.random() * 0.4,
+    });
 
-    // Canvas covers from the top of the page to the bottom of the end element
     const resize = () => {
       const rect = endElement.getBoundingClientRect();
       const newWidth = document.documentElement.clientWidth;
       const newHeight = Math.max(rect.bottom + window.scrollY, 0);
       if (newWidth === width && newHeight === height) return;
 
+      const prevWidth = width;
       width = newWidth;
       height = newHeight;
       canvas.style.width = `${width}px`;
@@ -72,64 +82,69 @@ export default function Snowfall({
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const total = window.innerWidth < 768 ? Math.floor(count / 2) : count;
-      flakes = Array.from({ length: total }, () => createFlake());
+      const targetTotal = window.innerWidth < 768 ? Math.floor(count / 2) : count;
+
+      if (flakes.length === 0) {
+        flakes = Array.from({ length: targetTotal }, () => createFlake(false));
+      } else {
+        if (prevWidth > 0) {
+          const ratio = width / prevWidth;
+          flakes.forEach((f) => {
+            f.x *= ratio;
+          });
+        }
+        while (flakes.length < targetTotal) {
+          flakes.push(createFlake(false));
+        }
+        if (flakes.length > targetTotal) {
+          flakes.length = targetTotal;
+        }
+      }
     };
 
-    const draw = () => {
+    const draw = (now) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
+
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = color;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.shadowColor = shadowColor;
-      ctx.shadowBlur = 3;
 
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
+        f.y += f.speedY * dt;
 
-        // Fall straight down, no sideways movement
-        f.y += f.speedY;
-
-        if (f.y > height + 20) {
-          flakes[i] = createFlake(true);
-          continue;
+        if (f.y > height + spriteDim) {
+          f.y = -spriteDim;
+          f.x = Math.random() * width;
+          f.speedY = 40 + Math.random() * 60;
+          f.opacity = 0.6 + Math.random() * 0.4;
         }
 
         ctx.globalAlpha = f.opacity;
-        ctx.font = `${f.size}px sans-serif`;
-        ctx.fillText(f.char, f.x, f.y);
+        ctx.drawImage(
+          sprites[f.spriteIndex],
+          f.x - spriteDim / 2,
+          f.y - spriteDim / 2,
+          spriteDim,
+          spriteDim
+        );
       }
+
       ctx.globalAlpha = 1;
       animationId = requestAnimationFrame(draw);
     };
 
-    const play = () => {
-      if (animationId === null && isVisible && !document.hidden) {
+    const handleVisibility = () => {
+      if (document.hidden) {
+        if (animationId !== null) {
+          cancelAnimationFrame(animationId);
+          animationId = null;
+        }
+      } else if (animationId === null) {
+        lastTime = performance.now();
         animationId = requestAnimationFrame(draw);
       }
     };
 
-    const pause = () => {
-      if (animationId !== null) {
-        cancelAnimationFrame(animationId);
-        animationId = null;
-      }
-    };
-
-    const handleVisibility = () => (document.hidden ? pause() : play());
-
-    // Pause when the snow area is scrolled out of view
-    const intersectionObserver = new IntersectionObserver(([entry]) => {
-      isVisible = entry.isIntersecting;
-      if (isVisible) {
-        play();
-      } else {
-        pause();
-      }
-    });
-    intersectionObserver.observe(canvas);
-
-    // Recalculate when slider images/video load or layout changes
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(endElement);
     resizeObserver.observe(document.body);
@@ -138,11 +153,11 @@ export default function Snowfall({
     document.addEventListener("visibilitychange", handleVisibility);
 
     resize();
-    play();
+    lastTime = performance.now();
+    animationId = requestAnimationFrame(draw);
 
     return () => {
-      pause();
-      intersectionObserver.disconnect();
+      if (animationId !== null) cancelAnimationFrame(animationId);
       resizeObserver.disconnect();
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", handleVisibility);
@@ -151,7 +166,6 @@ export default function Snowfall({
 
   if (!enabled) return null;
 
-  // Rendered directly in <body> so header and slider share one continuous canvas
   return createPortal(
     <canvas
       ref={canvasRef}
