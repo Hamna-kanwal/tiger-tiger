@@ -12,7 +12,7 @@ const SNOW_CHARS = ["\u2744", "\u2745", "\u2746"];
 export default function Snowfall({
   endAtId,
   count = 55,
-  color = "#B8D9F5",
+  color = "#8FC5ED",
   shadowColor = "rgba(78, 26, 81, 0.25)",
   activeMonths = [11],
   forceShow = false,
