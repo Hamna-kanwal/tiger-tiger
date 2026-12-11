@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-const SNOW_CHARS = ["\u2744", "\u2745", "\u2746"];
+// Only these two snowflake shapes are used
+const SNOW_CHARS = ["\u2744", "\u2745"];
 
 /**
  * Snowfall overlay that covers the page from the very top (navbar)
@@ -45,19 +46,13 @@ export default function Snowfall({
     let animationId = null;
     let isVisible = true;
 
-    const createFlake = (startAtTop = false) => {
-      const isChar = Math.random() > 0.45;
-      const size = isChar ? 10 + Math.random() * 14 : 2 + Math.random() * 3;
+       const createFlake = (startAtTop = false) => {
       return {
         x: Math.random() * width,
         y: startAtTop ? -20 : Math.random() * height,
-        size,
-        isChar,
+        size: 24,
         char: SNOW_CHARS[Math.floor(Math.random() * SNOW_CHARS.length)],
-        speedY: 0.4 + Math.random() * 1.1,
-        speedX: -0.3 + Math.random() * 0.6,
-        swing: Math.random() * Math.PI * 2,
-        swingSpeed: 0.005 + Math.random() * 0.015,
+        speedY: 0.5 + Math.random() * 1,
         opacity: 0.6 + Math.random() * 0.4,
       };
     };
@@ -69,6 +64,7 @@ export default function Snowfall({
       const newHeight = Math.max(rect.bottom + window.scrollY, 0);
       if (newWidth === width && newHeight === height) return;
 
+      const oldWidth = width;
       width = newWidth;
       height = newHeight;
       canvas.style.width = `${width}px`;
@@ -78,7 +74,26 @@ export default function Snowfall({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const total = window.innerWidth < 768 ? Math.floor(count / 2) : count;
-      flakes = Array.from({ length: total }, () => createFlake());
+
+      // First run: create flakes spread across the area
+      if (flakes.length === 0) {
+        flakes = Array.from({ length: total }, () => createFlake());
+        return;
+      }
+
+      // Keep existing flakes moving; only rescale horizontal positions on width change
+      if (oldWidth > 0 && oldWidth !== width) {
+        flakes.forEach((f) => {
+          f.x = (f.x / oldWidth) * width;
+        });
+      }
+
+      // Adjust flake count only if needed (e.g. switching to mobile)
+      if (flakes.length < total) {
+        while (flakes.length < total) flakes.push(createFlake());
+      } else if (flakes.length > total) {
+        flakes.length = total;
+      }
     };
 
     const draw = () => {
@@ -91,24 +106,18 @@ export default function Snowfall({
 
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
-        f.swing += f.swingSpeed;
-        f.y += f.speedY;
-        f.x += f.speedX + Math.sin(f.swing) * 0.5;
 
-        if (f.y > height + 20 || f.x < -20 || f.x > width + 20) {
+        // Fall straight down, no sideways movement
+        f.y += f.speedY;
+
+        if (f.y > height + 20) {
           flakes[i] = createFlake(true);
           continue;
         }
 
         ctx.globalAlpha = f.opacity;
-        if (f.isChar) {
-          ctx.font = `${f.size}px sans-serif`;
-          ctx.fillText(f.char, f.x, f.y);
-        } else {
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.size / 2, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        ctx.font = `${f.size}px sans-serif`;
+        ctx.fillText(f.char, f.x, f.y);
       }
       ctx.globalAlpha = 1;
       animationId = requestAnimationFrame(draw);
