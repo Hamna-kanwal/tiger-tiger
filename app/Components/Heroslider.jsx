@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
+import Snowfall from "./Snowfall";
 
 import "swiper/css";
 import "swiper/css/pagination";
@@ -25,7 +26,9 @@ const HeroSlider = () => {
   const charcoalBlack = "#333333";
 
   return (
-    <section className="relative w-full bg-transparent flex flex-col items-center overflow-hidden">
+    <section id="hero-slider" className="relative w-full bg-transparent flex flex-col items-center overflow-hidden">
+      <Snowfall endAtId="hero-slider" />
+
       <div className="w-full pt-[80px] md:pt-[20px] lg:pt-[60px]" />
 
       <div className="relative z-20 flex flex-col items-center text-center px-4 max-w-5xl w-full min-h-[220px] md:min-h-[200px]">
