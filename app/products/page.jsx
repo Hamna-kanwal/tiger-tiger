@@ -35,6 +35,9 @@ export default async function AllProductsPage({ searchParams }) {
     return `https://backend.tigertigerfoods.com${image.startsWith("/") ? "" : "/"}${image}`;
   };
 
+  // Products shown on this page, used for the ItemList schema
+  const itemListProducts = currentProducts.filter((p) => p?.slug && p?.SKU);
+
   const allProductsSchema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -51,6 +54,18 @@ export default async function AllProductsPage({ searchParams }) {
           "@id": "https://www.tigertigerfoods.com/#organization"
         },
         "inLanguage": "en-GB"
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://www.tigertigerfoods.com/products/#itemlist",
+        "name": "Tiger Tiger products",
+        "numberOfItems": itemListProducts.length,
+        "itemListElement": itemListProducts.map((p, i) => ({
+          "@type": "ListItem",
+          "position": i + 1,
+          "url": `https://www.tigertigerfoods.com/products/${p.slug}/${p.SKU}/`,
+          "name": p.name || p.slug
+        }))
       },
       {
         "@type": "BreadcrumbList",
