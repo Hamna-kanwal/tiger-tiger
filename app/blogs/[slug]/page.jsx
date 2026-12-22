@@ -188,7 +188,7 @@ export default async function Page({ params }) {
               {relatedBlogs.map((item) => (
                 <Link
                   key={item._id || item.slug}
-                  href={`/blogs/${item.slug.replace(/^\/+/, '')}`}
+                  href={`/blogs/${item.slug.replace(/^\/+/, '')}/`}
                   className="group flex flex-col bg-[#431A4F] rounded-[1.5rem] overflow-hidden shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
                 >
                   <div className="relative w-full h-40 overflow-hidden bg-[#35153f]">
