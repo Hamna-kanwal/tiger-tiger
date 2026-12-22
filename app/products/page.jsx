@@ -90,7 +90,7 @@ export default async function AllProductsPage({ searchParams }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-20">
           {currentProducts.map((product, index) => (
             <div key={product.SKU || index} className="group bg-white rounded-3xl p-4 shadow-sm border border-gray-100 hover:shadow-xl transition-all">
-              <Link href={`/products/${product.slug}/${product.SKU}`}>
+              <Link href={`/products/${product.slug}/${product.SKU}/`}>
                 <div className="aspect-square relative mb-4">
                   <Image
                     src={getProductImage(product)}
