@@ -52,7 +52,7 @@ const Footer = async () => {
           <div className="border-b md:border-none border-gray-100 pb-4 md:pb-0">
              <FooterWrapper title="Useful Links">
               <ul className="flex flex-col gap-3 mt-4 md:mt-0 text-[15px] font-normal">
-                {[{name: 'Recipes', href: '/recipes'}, {name: 'Contact', href: '/contact'}, {name: 'About Us', href: '/about'}, {name: 'Blogs', href: '/blogs'}, {name: 'Trade Register', href: '/trade-register'}].map((link) => (
+                {[{name: 'Recipes', href: '/recipes/'}, {name: 'Contact', href: '/contact/'}, {name: 'About Us', href: '/about/'}, {name: 'Blogs', href: '/blogs/'}, {name: 'Trade Register', href: '/trade-register/'}].map((link) => (
                   <li key={link.name}>
                     <Link href={link.href} style={{ color: brandPurple }} className="hover:opacity-60 transition-colors">{link.name}</Link>
                   </li>
@@ -68,7 +68,7 @@ const Footer = async () => {
                 {categories.length > 0 ? (
                   categories.map((cat) => (
                     <li key={cat.slug}>
-                      <Link href={`/categories/${cat.slug}`} style={{ color: brandPurple }} className="hover:opacity-60 transition-colors">
+                      <Link href={`/categories/${cat.slug}/`} style={{ color: brandPurple }} className="hover:opacity-60 transition-colors">
                         {cat.name}
                       </Link>
                     </li>
@@ -76,7 +76,7 @@ const Footer = async () => {
                 ) : (
                   allowedSlugs.map((slug) => (
                     <li key={slug}>
-                      <Link href={`/categories/${slug}`} style={{ color: brandPurple }} className="hover:opacity-60 capitalize transition-colors">{slug}</Link>
+                      <Link href={`/categories/${slug}/`} style={{ color: brandPurple }} className="hover:opacity-60 capitalize transition-colors">{slug}</Link>
                     </li>
                   ))
                 )}
