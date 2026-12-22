@@ -45,6 +45,18 @@ const mapItemToHref = (item) => {
   };
 };
 
+// Featured products that have a live product page (slug and SKU as on the site)
+const featuredItems = [
+  { name: "Pulp+ Lychee Juice", slug: "pulp-lychee-juice", sku: "800769" },
+  { name: "Pulp+ Mango Juice", slug: "pulp-mango-juice", sku: "800770" },
+  { name: "Pulp+ Pink Guava Juice", slug: "pulp-pink-guava-juice", sku: "801064" },
+  { name: "Pulp+ Young Coconut Water", slug: "pulp-young-coconut-water", sku: "800768" },
+  { name: "Popping Candy Biscuit Sticks Bubble Milk Tea", slug: "popping-candy-biscuits-sticks-bubble-milk-tea", sku: "800981" },
+  { name: "Popping Candy Biscuit Sticks Banana Milkshake", slug: "popping-candy-biscuits-sticks-banana-milkshake", sku: "800978" },
+  { name: "Popping Candy Biscuit Sticks Cappuccino", slug: "popping-candy-biscuits-sticks-cappuccino", sku: "800979" },
+  { name: "Popping Candy Biscuit Sticks Cookies & Cream", slug: "popping-candy-biscuits-sticks-cookies-cream", sku: "800980" },
+];
+
 export default function FeatureProductBody() {
   const featuredProductsSchema = {
     "@context": "https://schema.org",
@@ -62,6 +74,18 @@ export default function FeatureProductBody() {
           "@id": "https://www.tigertigerfoods.com/#organization"
         },
         "inLanguage": "en-GB"
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://www.tigertigerfoods.com/feature_product/#itemlist",
+        "name": "Featured Tiger Tiger products",
+        "numberOfItems": featuredItems.length,
+        "itemListElement": featuredItems.map((item, i) => ({
+          "@type": "ListItem",
+          "position": i + 1,
+          "url": `https://www.tigertigerfoods.com/products/${item.slug}/${item.sku}/`,
+          "name": item.name
+        }))
       },
       {
         "@type": "BreadcrumbList",
