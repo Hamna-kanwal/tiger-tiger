@@ -58,7 +58,7 @@ const LatestBlog = async () => {
                   {stripHtml(blog.description || blog.desc)}
                 </p>
                 <Link
-                  href={`/blogs/${blog.slug}`}
+                  href={`/blogs/${blog.slug}/`}
                   className="flex items-center gap-2 font-black text-xs uppercase tracking-[0.2em] transition-all duration-300 hover:gap-4"
                   style={{ color: brandPurple }}
                 >
