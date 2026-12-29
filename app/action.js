@@ -302,14 +302,13 @@ export async function getLatestSidebarBlogsAction(currentSlug) {
     const data = await res.json();
 
     if (data.success) {
-      // 1. Data ko copy karke reverse kiya taake latest blogs upar aaein
-      // 2. Current parhay jane walay blog ko list se nikala
-      // 3. .slice(0, 5) laga kar limit fix kar di
-      const limitedBlogs = data.data
-        .slice()
-        .reverse() 
-        .filter((b) => b.slug !== currentSlug)
-        .slice(0, 5);
+      const all = data.data.slice().reverse(); // latest first
+      const index = all.findIndex((b) => b.slug === currentSlug);
+      // The two posts after this one (wrapping round), so every post gets linked from somewhere
+      const neighbours = index < 0 ? [] : [1, 2].map((step) => all[(index + step) % all.length]);
+      const picked = new Set([currentSlug, ...neighbours.map((b) => b.slug)]);
+      const latest = all.filter((b) => !picked.has(b.slug)).slice(0, 5 - neighbours.length);
+      const limitedBlogs = [...latest, ...neighbours.filter((b) => b.slug !== currentSlug)];
 
       return { success: true, data: limitedBlogs };
     }
