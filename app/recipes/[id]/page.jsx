@@ -11,6 +11,11 @@ export function generateStaticParams() {
 
 const SITE = 'https://www.tigertigerfoods.com';
 
+// Dates for Article schema and article meta tags. Taken from the git history of app/recipes
+// (first commit 2026-04-30, last change 2026-11-06). Update RECIPE_MODIFIED when recipe content changes.
+const RECIPE_PUBLISHED = '2026-04-30T00:00:00Z';
+const RECIPE_MODIFIED = '2026-11-06T00:00:00Z';
+
 const isCollection = (recipe) => Array.isArray(recipe?.recipes) && recipe.recipes.length > 0;
 const absImage = (src) => (src ? `${SITE}${encodeURI(src)}` : undefined);
 const stripNumber = (name) => String(name || '').replace(/^\d+\.\s*/, '');
@@ -59,6 +64,9 @@ export async function generateMetadata({ params }) {
     description: `Learn how to make ${recipe.title}. A ${recipe.cuisine} recipe using Tiger Tiger ${recipe.product}.${extras ? ` ${extras}.` : ''}`,
     path: `/recipes/${id}/`,
     image: recipe.image || '/fallback.png',
+    type: 'article',
+    publishedTime: RECIPE_PUBLISHED,
+    modifiedTime: RECIPE_MODIFIED,
   });
 }
 
@@ -82,6 +90,20 @@ export default async function Page({ params }) {
           { '@type': 'ListItem', position: 2, name: 'Recipes', item: `${SITE}/recipes/` },
           { '@type': 'ListItem', position: 3, name: recipe.title, item: url },
         ],
+      },
+      {
+        '@type': 'Article',
+        '@id': `${url}#article`,
+        headline: recipe.title,
+        description: `Learn how to make ${recipe.title}. A ${recipe.cuisine} recipe using Tiger Tiger ${recipe.product}.`,
+        url,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+        image: absImage(recipe.image),
+        datePublished: RECIPE_PUBLISHED,
+        dateModified: RECIPE_MODIFIED,
+        inLanguage: 'en-GB',
+        author: { '@type': 'Organization', name: 'Tiger Tiger Foods' },
+        publisher: { '@id': `${SITE}/#organization` },
       },
       ...nodes,
     ],

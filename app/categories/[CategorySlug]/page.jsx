@@ -186,6 +186,9 @@ export default async function CategoryProductsPage({ params }) {
   // Intro text mein product links generate karo
   const introWithLinks = renderIntroWithLinks(schemaInfo.intro, CategorySlug, initialData.data);
 
+  // Products listed on this category, used for the ItemList schema
+  const itemListProducts = initialData.data.filter((p) => p?.slug && p?.SKU);
+
   // Sub-Category Schema Markup integration
   const subCategorySchema = {
     "@context": "https://schema.org",
@@ -203,6 +206,18 @@ export default async function CategoryProductsPage({ params }) {
           "@id": "https://www.tigertigerfoods.com/#organization"
         },
         "inLanguage": "en-GB"
+      },
+      {
+        "@type": "ItemList",
+        "@id": `https://www.tigertigerfoods.com/categories/${CategorySlug}/#itemlist`,
+        "name": `${schemaInfo.name} products`,
+        "numberOfItems": itemListProducts.length,
+        "itemListElement": itemListProducts.map((p, i) => ({
+          "@type": "ListItem",
+          "position": i + 1,
+          "url": `https://www.tigertigerfoods.com/products/${p.slug}/${p.SKU}/`,
+          "name": p.name || p.slug
+        }))
       },
       {
         "@type": "BreadcrumbList",
