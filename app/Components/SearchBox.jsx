@@ -32,10 +32,10 @@ function getThumbSrc(item) {
 // Build the detail page URL for a result item (returns null if data is missing)
 function getItemHref(item) {
   if (item.type === "blog") {
-    return item.slug ? `/blogs/${item.slug}` : null;
+    return item.slug ? `/blogs/${item.slug}/` : null;
   }
   if (!item.slug || !item.SKU) return null;
-  return `/products/${item.slug}/${item.SKU}`;
+  return `/products/${item.slug}/${item.SKU}/`;
 }
 
 // Fetch one search request and return a clean array

@@ -39,8 +39,8 @@ export default function CategoryProductsClient({ slug, categoryName, categoryInt
               <Link 
                 href={
                   (slug && slug !== 'undefined' && product.slug) 
-                    ? `/categories/${slug}/${product.slug}/${product.SKU}` 
-                    : `/products/${product.slug || ''}`
+                    ? `/products/${product.slug}/${product.SKU}/` 
+                    : `/products/${product.slug ? product.slug + '/' : ''}`
                 } 
                 key={product._id || i} 
                 className="group block"

@@ -72,7 +72,7 @@ export default async function CategorySection() {
         {/* Categories Grid - UI Not Changed */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {data?.map((category, i) => (
-            <Link key={i} href={`/categories/${category.slug}`}>
+            <Link key={i} href={`/categories/${category.slug}/`}>
               <div className="group relative h-[400px] md:h-[450px] overflow-hidden rounded-[2rem] cursor-pointer shadow-lg bg-gray-100">
                 {/* Image Container - Added priority for first 3 items to optimize LCP & Performance score */}
                 <Image
