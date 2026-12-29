@@ -267,7 +267,7 @@ export default function TradeRegisterClient() {
 
       <div className="relative w-full h-80 md:h-[400px] overflow-hidden mt-7">
         <Image 
-          src="/bg.png" 
+          src="/bg.webp" 
           alt="Registration Background" 
           fill 
           priority={true}
