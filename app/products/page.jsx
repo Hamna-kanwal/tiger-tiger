@@ -1,4 +1,3 @@
-import Script from 'next/script';
 import { fetchProductsPage } from "../action"; 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -89,10 +88,9 @@ export default async function AllProductsPage({ searchParams }) {
 
   return (
     <div className="container mx-auto px-4 py-20 font-outfit">
-      <Script
+      <script
         id="all-products-schema"
         type="application/ld+json"
-        strategy="afterInteractive"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(allProductsSchema) }}
       />
 

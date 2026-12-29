@@ -1,4 +1,3 @@
-import Script from 'next/script';
 import FeatureProductPageClient from '../../app/feature_product/FeatureProductPageClient';
 
 const slugify = (s) =>
@@ -11,11 +10,11 @@ const manualProductLinkMap = {
   "PULP+ LYCHEE JUICE": { slug: "pulp-lychee-juice", sku: "800769" },
   "PULP+ MANGO JUICE": { slug: "pulp-mango-juice", sku: "800770" },
   "PULP+ PINK GUAVA JUICE": { slug: "pulp-pink-guava-juice", sku: "801064" },
-  "PULP+ COCONUT WATER": { slug: "pulp-coconut-water", sku: "800768" },
-  "POPPING CANDY BISCUITS STICK MILK TEA": { slug: "popping-candy-biscuits-stick-milk-tea", sku: "800981" },
-  "POPPING CANDY BISCUITS STICK BANANA": { slug: "popping-candy-biscuits-stick-banana", sku: "800978" },
-  "POPPING CANDY BISCUITS STICK CAPPUCCINO": { slug: "popping-candy-biscuits-stick-cappuccino", sku: "800979" },
-  "POPPING CANDY BISCUITS STICK COOKIES": { slug: "popping-candy-biscuits-stick-cookies", sku: "800980" },
+  "PULP+ COCONUT WATER": { slug: "pulp-young-coconut-water", sku: "800768" },
+  "POPPING CANDY BISCUITS STICK MILK TEA": { slug: "popping-candy-biscuits-sticks-bubble-milk-tea", sku: "800981" },
+  "POPPING CANDY BISCUITS STICK BANANA": { slug: "popping-candy-biscuits-sticks-banana-milkshake", sku: "800978" },
+  "POPPING CANDY BISCUITS STICK CAPPUCCINO": { slug: "popping-candy-biscuits-sticks-cappuccino", sku: "800979" },
+  "POPPING CANDY BISCUITS STICK COOKIES": { slug: "popping-candy-biscuits-sticks-cookies-cream", sku: "800980" },
   "COCO CHOO CLASSIC": { slug: "coco-choo-classic", sku: "800777" },
   "COCO CHOO HAZELNUT": { slug: "coco-choo-hazelnut", sku: "800778" },
   "COCO CHOO DARK": { slug: "coco-choo-dark", sku: "800779" },
@@ -34,14 +33,14 @@ const mapItemToHref = (item) => {
   if (manual?.slug && manual?.sku) {
     return {
       ...item,
-      href: `/feature_product/products/${manual.slug}/${manual.sku}`,
+      href: `/products/${manual.slug}/${manual.sku}/`,
     };
   }
 
   const slug = slugify(item.name || item.id);
   return {
     ...item,
-    href: `/feature_product/products/${slug}/${slug}`,
+    href: `/products/`,
   };
 };
 
@@ -159,10 +158,9 @@ export default function FeatureProductBody() {
 
   return (
     <>
-      <Script
+      <script
         id="featured-products-schema"
         type="application/ld+json"
-        strategy="afterInteractive"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(featuredProductsSchema) }}
       />
       <FeatureProductPageClient sections={sectionsWithLinks} />

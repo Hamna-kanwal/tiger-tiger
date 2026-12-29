@@ -9,7 +9,7 @@ const SITE_URL = 'https://www.tigertigerfoods.com';
 const BACKEND_URL = 'https://backend.tigertigerfoods.com';
 
 const DEFAULT_DESCRIPTION =
-  'Articles on Pan Asian ingredients, sourcing and trends for food businesses in the UK.';
+  'Articles on Pan Asian ingredients, sourcing, recipes and food trends for restaurants, takeaways and Asian grocers across the UK.';
 
 // Removes HTML tags and entities
 const stripHtml = (html) => {

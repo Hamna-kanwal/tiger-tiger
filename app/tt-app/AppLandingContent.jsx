@@ -44,7 +44,7 @@ export default function AppLandingContent() {
   
   {/* Google Play Button */}
   <a 
-    href="/download" 
+    href="/download/" 
     className="flex items-center gap-3 bg-white border border-gray-400 text-black px-4 py-1.5 rounded-md shadow-sm hover:bg-gray-50 transition-all duration-200 hover:scale-105"
   >
     <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -61,7 +61,7 @@ export default function AppLandingContent() {
 
   {/* App Store Button */}
   <a 
-    href="/download" 
+    href="/download/" 
     className="flex items-center gap-3 bg-white border border-gray-400 text-black px-4 py-1.5 rounded-md shadow-sm hover:bg-gray-50 transition-all duration-200 hover:scale-105"
   >
     <svg className="w-6 h-6 text-black" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
@@ -178,7 +178,7 @@ It works the way you expect it to, every time.
   
   {/* Google Play Button */}
   <a 
-    href="/download" 
+    href="/download/" 
     className="flex items-center gap-3 bg-white border border-gray-400 text-black px-4 py-1.5 rounded-md shadow-sm hover:bg-gray-50 transition-all duration-200 hover:scale-105"
   >
     <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -195,7 +195,7 @@ It works the way you expect it to, every time.
 
   {/* App Store Button */}
   <a 
-    href="/download" 
+    href="/download/" 
     className="flex items-center gap-3 bg-white border border-gray-400 text-black px-4 py-1.5 rounded-md shadow-sm hover:bg-gray-50 transition-all duration-200 hover:scale-105"
   >
     <svg className="w-6 h-6 text-black" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">

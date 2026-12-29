@@ -1,6 +1,8 @@
 import { fetchAllProducts, getCategories, getBlogsAction } from "./action";
 import { allRecipes } from "../app/recipes/app/recipes/recipes-data";
 
+export const revalidate = 3600;
+
 export default async function sitemap() {
   const baseUrl = "https://www.tigertigerfoods.com";
 
@@ -52,6 +54,8 @@ export default async function sitemap() {
   // 6. Static Pages (Build output ke mutabiq)
   const staticPages = [
     { url: `${baseUrl}/`, lastModified: new Date(), priority: 1.0 },
+    { url: `${baseUrl}/trade-register/`, lastModified: new Date(), priority: 0.6 },
+    { url: `${baseUrl}/tt-app/`, lastModified: new Date(), priority: 0.5 },
     { url: `${baseUrl}/about/`, lastModified: new Date(), priority: 0.7 },
     { url: `${baseUrl}/contact/`, lastModified: new Date(), priority: 0.6 },
     { url: `${baseUrl}/blogs/`, lastModified: new Date(), priority: 0.7 },

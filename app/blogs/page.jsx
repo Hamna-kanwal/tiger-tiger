@@ -56,7 +56,7 @@ export default async function BlogsPage() {
         slug: blog.slug,
         title: blog.title,
         image: blog.image,
-        excerpt: createExcerpt(blog.description || blog.desc),
+        excerpt: createExcerpt(blog.description || blog.desc).slice(0, 200),
       }));
     }
   } catch (error) {
