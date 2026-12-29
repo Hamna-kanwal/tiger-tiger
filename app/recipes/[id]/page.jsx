@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { buildMeta } from '@/lib/seo';
+import Link from 'next/link';
 import { allRecipes, getRecipeById, normalizeMethod } from '../app/recipes/recipes-data';
 import RecipeDetailContent from '../app/recipes/[id]/RecipeDetailContent';
 
@@ -75,6 +76,10 @@ export default async function Page({ params }) {
   const recipe = getRecipeById(id);
   if (!recipe) notFound();
 
+  // The next three recipes in the list, wrapping round
+  const position = allRecipes.findIndex((r) => r.id === recipe.id);
+  const moreRecipes = [1, 2, 3].map((step) => allRecipes[(position + step) % allRecipes.length]);
+
   const url = `${SITE}/recipes/${id}/`;
   const nodes = isCollection(recipe)
     ? recipe.recipes.map((subRecipe) => buildRecipeNode(recipe, subRecipe, url))
@@ -116,6 +121,18 @@ export default async function Page({ params }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
       <RecipeDetailContent recipe={recipe} />
+      <nav aria-label="More recipes" className="max-w-7xl mx-auto px-6 pb-20">
+        <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tighter text-[#431A4F] mb-6">More recipes</h2>
+        <ul className="grid gap-4 md:grid-cols-3">
+          {moreRecipes.map((r) => (
+            <li key={r.id}>
+              <Link href={`/recipes/${r.id}/`} className="block rounded-2xl border border-[#431A4F]/20 px-5 py-4 font-bold text-[#431A4F] hover:bg-[#431A4F] hover:text-white transition-colors">
+                {r.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </>
   );
 }
