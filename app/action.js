@@ -159,6 +159,16 @@ export async function getCategories() {
     return [];
   }
 }
+// The category API points to a .jpg that does not exist, and the uploaded .png is too slow
+// to resize, so this product uses a small copy kept in public/
+const IMAGE_FIXES = {
+  "801405": "https://www.tigertigerfoods.com/product-images/801405.webp",
+};
+const withImageFix = (product) =>
+  IMAGE_FIXES[String(product?.SKU)]
+    ? { ...product, images: IMAGE_FIXES[String(product.SKU)] }
+    : product;
+
 export async function getProductsByCategory(slug) {
   // Defensive check
   if (!slug || slug === "undefined") {
@@ -175,7 +185,7 @@ export async function getProductsByCategory(slug) {
     if (!res.ok) throw new Error("Fetch failed");
     
     const data = await res.json();
-    return { success: data.success || false, data: data.data || [] };
+    return { success: data.success || false, data: (data.data || []).map(withImageFix) };
   } catch (error) {
     console.error(`Error for category ${slug}:`, error);
     return { success: false, data: [] };
@@ -373,6 +383,16 @@ export async function fetchAllProducts() {
 
     const data = await res.json();
     const rawProducts = Array.isArray(data?.data) ? data.data : [];
+
+    // get-products returns at most 300 items, so pick up the rest from the categories
+    if (rawProducts.length >= 300) {
+      const categories = await getCategories();
+      const lists = await Promise.all(categories.map((c) => getProductsByCategory(c.slug)));
+      const seen = new Set(rawProducts.map((item) => String(item?.SKU).trim()));
+      for (const item of lists.flatMap((list) => list.data)) {
+        if (!seen.has(String(item?.SKU).trim())) rawProducts.push(item);
+      }
+    }
 
     // Keep only real products: skip blog entries and items without a SKU
     const productsOnly = rawProducts.filter(

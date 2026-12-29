@@ -19,6 +19,11 @@ const nextConfig = {
       },
       {
         protocol: 'https',
+        hostname: 'www.tigertigerfoods.com',
+        pathname: '/product-images/**',
+      },
+      {
+        protocol: 'https',
         hostname: 'backend.tigertigerfoods.com',
         pathname: '/**',
       },
