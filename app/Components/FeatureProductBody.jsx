@@ -1,4 +1,3 @@
-import Script from 'next/script';
 import FeatureProductPageClient from '../../app/feature_product/FeatureProductPageClient';
 
 const slugify = (s) =>
@@ -135,10 +134,9 @@ export default function FeatureProductBody() {
 
   return (
     <>
-      <Script
+      <script
         id="featured-products-schema"
         type="application/ld+json"
-        strategy="afterInteractive"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(featuredProductsSchema) }}
       />
       <FeatureProductPageClient sections={sectionsWithLinks} />
