@@ -92,7 +92,9 @@ export default async function Page({ params }) {
   const rawHtmlContent = blog.description || blog.desc || '';
   const cleanedBlogContent = rawHtmlContent
     .replace(/<h1\b([^>]*)>/gi, '<h2$1>')
-    .replace(/<\/h1>/gi, '</h2>');
+    .replace(/<\/h1>/gi, '</h2>')
+    // Links typed in the CMS without a trailing slash would redirect, so add it
+    .replace(/(href="(?:https:\/\/www\.tigertigerfoods\.com)?\/(?!\/)[^"?#.]*[^"?#./])"/g, '$1/"');
 
   // --- Structured data (BlogPosting + Breadcrumbs) ---
   const postUrl = `${SITE_URL}/blogs/${slug}/`;
